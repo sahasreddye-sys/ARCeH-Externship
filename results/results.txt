@@ -1,0 +1,18 @@
+PM2.5 range in the 155 counties: 7.2 to 10.8 (sd 0.67)
+Share of 2019 PM2.5 values that are modeled, not monitored: 89%
+
+Main result and checks
+main: 2019 PM2.5 vs. 2019 rate     n=155  r=0.137  p=0.0895  95% CI [-0.02, 0.29]  R2=0.019  rho=0.098 (p=0.2228)
+without the 2 zero-visit counties  n=153  r=0.124  p=0.1274  95% CI [-0.04, 0.28]  R2=0.015  rho=0.077 (p=0.3453)
+log(1 + rate)                      n=155  r=0.118  p=0.1422  95% CI [-0.04, 0.27]  R2=0.014  rho=0.098 (p=0.2228)
+mean PM2.5 2015-2019               n=155  r=0.119  p=0.1394  95% CI [-0.04, 0.27]  R2=0.014  rho=0.075 (p=0.3525)
+mean PM2.5 2010-2019               n=155  r=0.147  p=0.0671  95% CI [-0.01, 0.30]  R2=0.022  rho=0.109 (p=0.1754)
+
+Adding back the 4 counties with a hidden rate
+    county  er_visits_2019  pm25
+    Echols               2   8.2
+  Glascock               2   9.4
+Taliaferro               4   9.4
+   Webster               4   9.3
+if each has 2,000 children         n=159  r=0.148  p=0.0628  95% CI [-0.01, 0.30]  R2=0.022  rho=0.114 (p=0.1543)
+if each has 250 children           n=159  r=0.133  p=0.0941  95% CI [-0.02, 0.28]  R2=0.018  rho=0.091 (p=0.2548)
