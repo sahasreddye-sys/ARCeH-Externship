@@ -15,10 +15,10 @@
     font: 18px/1.6 system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
   }
   main { max-width: 38rem; margin: 0 auto; padding: 3rem 1.25rem 5rem; }
-  h1 { font-size: 1.9rem; line-height: 1.2; font-weight: 650; margin: 0 0 0.6rem; }
+  h1 { font-size: 1.9rem; line-height: 1.2; font-weight: 650; margin: 0 0 0.6rem; text-wrap: balance; }
   .reader { color: var(--muted); font-size: 0.95rem; margin: 0 0 2.75rem; }
   h2 { font-size: 1.05rem; font-weight: 650; margin: 2.75rem 0 0.5rem; }
-  p { margin: 0 0 1rem; }
+  p { margin: 0 0 1rem; text-wrap: pretty; }
   .summary { font-size: 1.2rem; line-height: 1.5; }
   figure { margin: 2rem 0; }
   /* the chart gets more room than the text column */
@@ -55,7 +55,7 @@
     <h2>Finding</h2>
     <p>Counties with more fine-particle pollution had slightly higher visit rates on average, but the difference was small and could easily be chance. The data cannot rule out a modest link, but it does rule out a strong one. Pollution accounts for only about 2 percent of the difference in visit rates between counties. The rest comes from things this data does not capture.</p>
     <figure>
-      <img src="my_chart.png" alt="Scatter plot of 155 Georgia counties. Counties with more fine-particle pollution show only a slight, uncertain rise in children&#x27;s asthma ER visits per 100,000 children.">
+      <img src="my_chart.png" width="1244" height="917" alt="Scatter plot of 155 Georgia counties. Counties with more fine-particle pollution show only a slight, uncertain rise in children&#x27;s asthma ER visits per 100,000 children.">
       <figcaption>Visit rates vary widely at every pollution level, and the trend line rises only slightly.</figcaption>
     </figure>
     <p>Two limits matter most for reading this. First, pollution varied little between counties and small counties' rates bounce around, so a real but modest effect could be hidden. Second, counties differ in income, housing and access to emergency care, which can affect both air quality and ER use. This data does not measure them, so they could be hiding a real link or distorting one. These are county figures for a single year, so they say nothing about any individual child.</p>
