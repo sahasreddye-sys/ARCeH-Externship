@@ -3,70 +3,261 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Do counties with more air pollution have more children&#x27;s asthma ER visits?</title>
-<meta name="description" content="A short brief on whether Georgia counties with more fine-particle air pollution have more children's asthma ER visits.">
+<title>Air pollution and children's asthma in Georgia | Sahas Etikyala</title>
+<meta name="description" content="Do Georgia counties with dirtier air send more kids to the ER for asthma? Data, checks, code and brief from my ARCeH externship.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
 <style>
-  :root { --text: #1f2328; --muted: #59636e; }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    background: #fff;
-    color: var(--text);
-    font: 18px/1.6 system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
-  }
-  main { max-width: 38rem; margin: 0 auto; padding: 3rem 1.25rem 5rem; }
-  h1 { font-size: 1.9rem; line-height: 1.2; font-weight: 650; margin: 0 0 0.6rem; text-wrap: balance; }
-  .reader { color: var(--muted); font-size: 0.95rem; margin: 0 0 2.75rem; }
-  h2 { font-size: 1.05rem; font-weight: 650; margin: 2.75rem 0 0.5rem; }
-  p { margin: 0 0 1rem; text-wrap: pretty; }
-  .summary { font-size: 1.2rem; line-height: 1.5; }
-  figure { margin: 2rem 0; }
-  /* the chart gets more room than the text column */
-  @media (min-width: 52rem) {
-    figure { width: 48rem; margin-left: calc((38rem - 48rem) / 2); }
-  }
-  img { display: block; width: 100%; height: auto; }
-  figcaption { color: var(--muted); font-size: 0.9rem; line-height: 1.45; margin-top: 0.5rem; }
+:root { --teal: #0b433e; --teal-2: #17594f; --clay: #c2410c; --peach: #ffd3a6; --ink: #1c1a17; --soft: #595148; --line: #ded6cc; --ease: cubic-bezier(.22,1,.36,1); }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: #fff; color: var(--ink); font: 19px/1.6 "Source Serif 4", Georgia, serif; overflow-x: clip; }
+h1, h2, h3, p, ul, ol, figure { margin: 0; }
+h1, h2, h3, button, input, label, th, .ui { font-family: "Libre Franklin", "Helvetica Neue", Arial, sans-serif; }
+h1, h2 { font-weight: 800; letter-spacing: -.02em; line-height: 1.08; text-wrap: balance; }
+h1 { font-size: 46px; }
+h2 { font-size: 34px; margin-bottom: 14px; }
+h3 { font-size: 18px; font-weight: 700; line-height: 1.3; }
+p { max-width: 66ch; text-wrap: pretty; }
+p + p { margin-top: 14px; }
+a { color: var(--clay); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--clay); outline-offset: 2px; }
+.wrap { max-width: 1160px; margin: auto; padding: 0 24px; }
+section { padding: 76px 0; }
+section + section { border-top: 1px solid var(--line); }
+.ui { font-size: 15px; line-height: 1.45; }
+
+header { background: var(--teal); color: #fff; padding: 44px 0 40px; }
+header :focus-visible { outline-color: var(--peach); }
+header .wrap { display: grid; grid-template-columns: minmax(0,5fr) minmax(0,7fr); gap: 48px; align-items: center; }
+header p { margin-top: 18px; }
+header a { color: var(--peach); }
+.by { color: #cfe3de; }
+.views { display: flex; flex-wrap: wrap; gap: 8px; }
+.views button { border: 1.5px solid #6f9d95; background: none; color: #fff; border-radius: 6px; padding: 9px 14px; min-height: 44px; font-size: 15px; font-weight: 600; cursor: pointer; transition: background .15s, color .15s, transform .15s var(--ease); }
+.views button[aria-pressed=true] { background: var(--peach); border-color: var(--peach); color: var(--ink); }
+.views button:active { transform: scale(.97); }
+@media (hover: hover) { .views button:not([aria-pressed=true]):hover { background: var(--teal-2); } }
+#fig { display: block; width: 100%; height: 480px; margin-top: 10px; touch-action: pan-y; }
+#fig text { font: 14px "Libre Franklin", Arial, sans-serif; fill: #cfe3de; }
+#shapes { transition: opacity .35s; }
+#shapes path { stroke: var(--teal); stroke-width: .8; transition: fill .35s; }
+#shapes path.on, #dots circle.on { stroke: #fff; stroke-width: 2.5; }
+#dots, #axes { transition: opacity .35s; }
+#dots circle { fill: var(--peach); fill-opacity: .72; }
+#dots circle.on { fill-opacity: 1; }
+.under { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; justify-content: space-between; min-height: 48px; margin-top: 8px; }
+.under input { width: 190px; min-height: 44px; font-size: 16px; border: 1.5px solid #6f9d95; border-radius: 6px; background: var(--teal-2); color: #fff; padding: 8px 12px; }
+.under input::placeholder { color: #cfe3de; opacity: 1; }
+#read { flex: 1 1 260px; }
+#more { margin-top: 10px; }
+[hidden] { display: none !important; }
+
+.steps { list-style: none; padding: 0; margin-top: 30px; display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 32px 44px; counter-reset: s; }
+.steps li { counter-increment: s; font-size: 17px; line-height: 1.5; }
+.steps h3::before { content: counter(s) ". "; color: var(--clay); }
+.steps p { margin-top: 5px; }
+
+.forest { list-style: none; padding: 0; margin-top: 30px; }
+.forest li { display: grid; grid-template-columns: 270px minmax(0,1fr) 56px; gap: 20px; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.forest li:first-child { font-weight: 700; }
+.track { position: relative; height: 22px; }
+.track i { position: absolute; top: 9px; height: 4px; background: #c9beb1; }
+.forest li:first-child .track i { background: var(--clay); }
+.track s { position: absolute; top: 4px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--clay); }
+.track::before { content: ""; position: absolute; left: 25%; top: -12px; bottom: -12px; border-left: 2px dashed #8a7f73; }
+.scale .track::before { display: none; }
+.forest .scale { border: 0; font-weight: 400 !important; padding-bottom: 14px; color: var(--soft); }
+.scale .track span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+
+.two { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 32px 60px; }
+.plain { padding-left: 20px; margin-top: 14px; }
+.plain li { margin-bottom: 10px; max-width: 60ch; }
+.next { background: #ffe9d2; }
+.links { width: 100%; border-collapse: collapse; margin-top: 22px; }
+.links td { border-top: 1px solid var(--line); padding: 13px 16px 13px 0; vertical-align: top; }
+.links td:first-child { width: 270px; font-family: "Libre Franklin", Arial, sans-serif; font-weight: 700; font-size: 17px; }
+pre { background: var(--teal); color: #fff; padding: 18px 20px; border-radius: 6px; overflow-x: auto; font-size: 15px; line-height: 1.6; margin: 24px 0 0; }
+footer { background: var(--teal); color: #cfe3de; padding: 32px 0; }
+footer a { color: var(--peach); }
+@media (max-width: 860px) {
+  header .wrap, .two { grid-template-columns: minmax(0,1fr); gap: 30px; }
+  h1 { font-size: 36px; } h2 { font-size: 28px; } section { padding: 52px 0; } #fig { height: 420px; }
+  .forest li { grid-template-columns: minmax(0,1fr) 50px; gap: 6px 14px; } .forest .track { grid-column: 1 / -1; grid-row: 2; } .forest .scale .track { grid-row: 1; }
+  .links td { display: block; border: 0; padding: 0 0 4px; width: auto !important; } .links tr { display: block; border-top: 1px solid var(--line); padding: 12px 0; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body>
+<header>
+  <div class="wrap">
+    <div>
+      <h1>Georgia counties with dirtier air didn't clearly have more kids in the ER for asthma</h1>
+      <p>I compared fine-particle pollution with children's asthma ER visits across 155 Georgia counties in 2019. The link was weak and could be chance. A strong link is ruled out, but a small one isn't.</p>
+      <p class="ui by">Sahas Etikyala, ARCeH children's environmental health data externship, run through Extern, October to November 2026. <a href="brief.html">Read the brief</a> or <a href="https://github.com/sahasreddye-sys/ARCeH-Externship">see the code</a>.</p>
+    </div>
+    <div>
+      <div class="views" id="views" role="group" aria-label="Choose a view">
+        <button data-v="air" aria-pressed="true">Air pollution</button>
+        <button data-v="er" aria-pressed="false">ER visits</button>
+        <button data-v="both" aria-pressed="false">Put them together</button>
+      </div>
+      <div class="views" id="more" role="group" aria-label="Which years of pollution">
+        <button data-y="0" aria-pressed="true">2019 air</button>
+        <button data-y="1" aria-pressed="false">5-year average</button>
+        <button data-y="2" aria-pressed="false">10-year average</button>
+        <button id="zero" aria-pressed="false">Drop the 2 zeros</button>
+      </div>
+      <svg id="fig" role="img" aria-label="Map of Georgia counties that turns into a scatter plot of PM2.5 against children's asthma ER visit rates. The points form a wide cloud with only a slight upward trend."></svg>
+      <div class="under ui"><p id="read" aria-live="polite"></p><input id="find" list="names" placeholder="Find a county" aria-label="Find a county"><datalist id="names"></datalist></div>
+    </div>
+  </div>
+</header>
+
 <main>
-  <h1>Do counties with more air pollution have more children&#x27;s asthma ER visits?</h1>
-  <p class="reader">Written for a public health program lead who plans children&#x27;s asthma outreach for a group of Georgia counties.</p>
+<section><div class="wrap">
+  <h2>What I did</h2>
+  <p>Outreach programs have a limited number of nurses, home visits and dollars. Air pollution is a common reason to pick one county over another, so I checked whether it actually lines up with where kids end up in the ER.</p>
+  <ol class="steps">
+    <li><h3>Got the data</h3><p>ER visits for ages 0 to 17 came from Georgia's OASIS system. PM2.5, the fine particles in smoke and exhaust, came from the CDC Tracking Network.</p></li>
+    <li><h3>Checked it</h3><p>OASIS had no download for the 2019 rates, so I copied them from the screen. Then I tested the copy against the visit counts I could download.</p></li>
+    <li><h3>Joined it by county</h3><p>Each county has a FIPS code, which let me match the two sources. The script stops if any county fails to match.</p></li>
+    <li><h3>Measured the link</h3><p>The correlation was 0.137 with a p-value of 0.0895. Pollution accounts for about 2% of the difference between counties.</p></li>
+    <li><h3>Tried to break the result</h3><p>I reran it with longer pollution averages, without the zero-visit counties, and with the four hidden counties added back.</p></li>
+    <li><h3>Wrote it up</h3><p>I wrote a brief for a public health program lead who has to choose counties, not for a statistician.</p></li>
+  </ol>
+</div></section>
 
-  <section>
-    <h2>Summary</h2>
-    <p class="summary">Across Georgia's counties in 2019, counties with more fine-particle air pollution did not have clearly higher rates of children's asthma emergency room visits. Any link was too weak to tell apart from no link, though a strong one is ruled out.</p>
-  </section>
+<section><div class="wrap">
+  <h2>The answer held up every time I changed the setup</h2>
+  <p>Each dot is a correlation, and the bar is its 95% range. Every bar crosses zero, which is why I can't call it a real link. None goes past about 0.30, which is why I can rule out a strong one.</p>
+  <ul class="forest ui" id="forest"></ul>
+</div></section>
 
-  <section>
-    <h2>Background</h2>
-    <p>A program that plans children's asthma outreach has a limited number of nurses, home visits and dollars, so it has to decide which counties get them first. Air pollution is a common reason to pick one county over another. I checked whether, in Georgia, counties with more pollution really do have more children going to the emergency room for asthma.</p>
-    <p>I used two public data sources. The first is children's asthma ER visits (ages 0 to 17) by county, from the Georgia Department of Public Health's OASIS system. The second is yearly average fine-particle pollution, called PM2.5, by county, from the CDC's National Environmental Public Health Tracking Network. I joined them by county for 2019. I chose that year because statewide ER visits dropped sharply in 2020, probably because of COVID-19.</p>
-  </section>
+<section><div class="wrap two">
+  <div><h2>How I checked the numbers I copied by hand</h2>
+    <ul class="plain">
+      <li>Rates are hidden for exactly the counties with 1 to 4 visits, as OASIS says they should be.</li>
+      <li>The 2019 visits add up to 23,068, the state total on the OASIS page.</li>
+      <li>Visits divided by rates gives about 2.5 million children, which is right for Georgia.</li>
+      <li>In the 53 smallest counties, every copied rate works out to a whole number of children. A typo would probably fail that.</li>
+    </ul>
+    <p>These checks don't prove the copy is perfect, and the last one says nothing about bigger counties.</p></div>
+  <div><h2>What this can't tell you</h2>
+    <ul class="plain">
+      <li>Anything about one child. It compares whole counties.</li>
+      <li>Whether pollution has a small effect. Georgia's air only varies from 7.2 to 10.8 µg/m³, which makes one hard to see.</li>
+      <li>Exact local air quality. About 89% of the 2019 pollution values are modeled, not measured by a monitor.</li>
+      <li>What does explain the differences. Income, housing and access to care aren't in this data.</li>
+    </ul></div>
+</div></section>
 
-  <section>
-    <h2>Methods</h2>
-    <p>The data covers 155 of Georgia's 159 counties. Four very small counties were left out because the state hides rates based on only a few visits. For each county I lined up its pollution level against its rate of children's asthma ER visits per 100,000 children, using a standard way of measuring whether two things rise and fall together. I also checked the result several other ways, including averaging pollution over five and ten years and leaving out two counties that reported no visits at all. The answer did not change.</p>
-    <p>The biggest limit is that the pollution numbers are estimates calculated from computer models rather than readings from a monitor in each county, and they barely differ between counties (about 7 to 11 micrograms of particles per cubic metre of air). Small counties also have only a few thousand children, so a handful of visits can swing their rate. Together, these could hide a real effect.</p>
-  </section>
+<section class="next"><div class="wrap">
+  <h2>What I'd tell a program lead</h2>
+  <p>Choose counties by their own asthma ER rates, not by how polluted their air is. Treat the rates as a rough guide too, because they swing a lot in counties with few children and depend on where emergency care is available.</p>
+</div></section>
 
-  <section>
-    <h2>Finding</h2>
-    <p>Counties with more fine-particle pollution had slightly higher visit rates on average, but the difference was small and could easily be chance. The data cannot rule out a modest link, but it does rule out a strong one. Pollution accounts for only about 2 percent of the difference in visit rates between counties. The rest comes from things this data does not capture.</p>
-    <figure>
-      <img src="my_chart.png" width="1244" height="917" alt="Scatter plot of 155 Georgia counties. Counties with more fine-particle pollution show only a slight, uncertain rise in children&#x27;s asthma ER visits per 100,000 children.">
-      <figcaption>Visit rates vary widely at every pollution level, and the trend line rises only slightly.</figcaption>
-    </figure>
-    <p>Two limits matter most for reading this. First, pollution varied little between counties and small counties' rates bounce around, so a real but modest effect could be hidden. Second, counties differ in income, housing and access to emergency care, which can affect both air quality and ER use. This data does not measure them, so they could be hiding a real link or distorting one. These are county figures for a single year, so they say nothing about any individual child.</p>
-    <p>Dade and Quitman counties reported no children's asthma ER visits at all, even though their air was in the middle of the range. That may be a low-count effect, since rates in very small counties are unreliable.</p>
-  </section>
-
-  <section>
-    <h2>Implications</h2>
-    <p>For a public health program lead deciding which Georgia counties get children's asthma outreach and home-visit capacity in next year's plan, this points toward choosing counties by their own asthma ER rates rather than by how polluted their air is, because counties with more pollution did not have clearly higher rates. It doesn't settle whether air quality affects any individual child's asthma.</p>
-    <p>ER rates have their own problems. They reflect where emergency care is available, and they swing widely in counties with few children, so they are only a rough guide to which counties need outreach.</p>
-  </section>
+<section><div class="wrap">
+  <h2>All the work</h2>
+  <table class="links"><tbody>
+    <tr><td><a href="brief.html">Written brief</a></td><td>The version for a program lead, with the chart I submitted</td></tr>
+    <tr><td><a href="https://github.com/sahasreddye-sys/ARCeH-Externship/tree/main/src">Analysis code</a></td><td>Python scripts that build the dataset, test the copied rates and run the analysis</td></tr>
+    <tr><td><a href="https://github.com/sahasreddye-sys/ARCeH-Externship/tree/main/notebooks">Notebooks</a></td><td>The Colab notebooks from the externship: data prep, first analysis and stress test</td></tr>
+    <tr><td><a href="https://github.com/sahasreddye-sys/ARCeH-Externship/tree/main/data">Data</a></td><td>The three source files and the cleaned county table</td></tr>
+    <tr><td><a href="results/results.txt">Results</a></td><td>The correlation results, exactly as the script prints them</td></tr>
+  </tbody></table>
+  <pre><code>pip install -r requirements.txt
+python src/build_dataset.py
+python src/check_asthma_data.py
+python src/analyze.py</code></pre>
+</div></section>
 </main>
+<footer class="ui"><div class="wrap"><p>Sources: Georgia Department of Public Health OASIS; CDC National Environmental Public Health Tracking Network; county outlines from the US Census Bureau through us-atlas.</p></div></footer>
+
+<script src="assets/page_data.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id), NS = 'http://www.w3.org/2000/svg';
+const el = (tag, at, up) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); up?.append(e); return e; };
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fig = $('fig'), shapes = el('g', { id: 'shapes' }, fig), axes = el('g', { id: 'axes' }, fig), dots = el('g', { id: 'dots' }, fig);
+const line = el('line', { stroke: '#fff', 'stroke-width': 3 });
+
+// Every dot and both ends of the trend line are springs, so switching views mid-flight just changes the target.
+const moving = new Set(); let last = 0;
+const frame = t => {
+  const h = Math.min(.032, (t - last) / 1000) / 3; last = t;
+  for (const s of moving) {
+    for (let k = 0; k < 3; k++) for (const p of s.p) { p.v += (-s.w * s.w * (p.x - p.to) - 2 * s.w * p.v) * h; p.x += p.v * h; }
+    if (s.p.every(p => Math.abs(p.x - p.to) < .1 && Math.abs(p.v) < 2)) { s.p.forEach(p => { p.x = p.to; p.v = 0; }); moving.delete(s); }
+    s.draw();
+  }
+  if (moving.size) requestAnimationFrame(frame);
+};
+const spring = (n, speed, draw) => { const s = { w: speed, p: Array.from({ length: n }, () => ({ x: 0, v: 0, to: 0 })), draw: () => draw(...s.p.map(p => p.x)) };
+  s.go = (to, jump) => { to.forEach((x, i) => s.p[i].to = x); if (jump || still) { s.p.forEach(p => { p.x = p.to; p.v = 0; }); moving.delete(s); return s.draw(); }
+    if (!moving.size) { last = performance.now(); requestAnimationFrame(frame); } moving.add(s); }; return s; };
+
+for (const c of COUNTIES) {
+  c.path = el('path', { d: c.d }, shapes); c.dot = el('circle', { r: 5.5 }, dots);
+  c.s = spring(2, 9 + (c.x + c.y) / 160, (x, y) => c.dot.setAttribute('transform', `translate(${x},${y})`));
+}
+const ends = spring(2, 12, (a, b) => { line.setAttribute('y1', a); line.setAttribute('y2', b); });
+const trend = list => { const n = list.length, x = list.map(c => c.a[yr]), y = list.map(c => c.r), mx = x.reduce((a, b) => a + b) / n, my = y.reduce((a, b) => a + b) / n;
+  let xy = 0, xx = 0, yy = 0; x.forEach((v, i) => { xy += (v - mx) * (y[i] - my); xx += (v - mx) ** 2; yy += (y[i] - my) ** 2; });
+  return { at: v => my + xy / xx * (v - mx), r: xy / Math.sqrt(xx * yy), n }; };
+
+const mix = (t, a, b) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t))})`, low = [30, 92, 84];
+const rated = COUNTIES.filter(c => c.r != null), top = Math.max(...rated.map(c => c.r));
+let view = 'air', yr = 0, zero = false, pick = null, W, H, touched = false;
+const M = { l: 58, r: 14, t: 14, b: 50 };
+const range = () => { const v = rated.map(c => c.a[yr]); return [Math.floor(Math.min(...v) * 2) / 2 - .2, Math.ceil(Math.max(...v) * 2) / 2 + .1]; };
+
+function render(jump) {
+  W = fig.clientWidth; H = fig.clientHeight; fig.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const both = view == 'both', k = Math.min(W / 460, H / 540), ox = (W - 460 * k) / 2, oy = (H - 540 * k) / 2;
+  shapes.setAttribute('transform', `translate(${ox},${oy}) scale(${k})`);
+  shapes.style.opacity = both ? 0 : 1; shapes.style.pointerEvents = both ? 'none' : ''; dots.style.opacity = axes.style.opacity = both ? 1 : 0;
+  const [a, b] = range(), sx = v => M.l + (v - a) / (b - a) * (W - M.l - M.r), sy = v => H - M.b - v / (top * 1.05) * (H - M.t - M.b);
+  for (const c of COUNTIES) {
+    const t = view == 'er' ? (c.r == null ? null : Math.sqrt(c.r / top)) : (c.a[0] - 7.2) / 3.6;
+    c.path.style.fill = t == null ? '#7d918d' : mix(Math.max(0, Math.min(1, t)), low, view == 'er' ? [255, 150, 100] : [255, 226, 178]);
+    const out = c.r == null || (zero && !c.r); c.dot.style.opacity = out ? 0 : 1; c.out = out;
+    c.s.go(both && c.r != null ? [sx(c.a[yr]), sy(c.r)] : [ox + c.x * k, oy + c.y * k], jump);
+  }
+  axes.replaceChildren();
+  for (let v = 0; v <= top; v += 500) { el('line', { x1: M.l, x2: W - M.r, y1: sy(v), y2: sy(v), stroke: '#2b655d' }, axes); el('text', { x: M.l - 8, y: sy(v) + 5, 'text-anchor': 'end' }, axes).textContent = v.toLocaleString(); }
+  for (let v = Math.ceil(a); v <= b; v++) el('text', { x: sx(v), y: H - M.b + 20, 'text-anchor': 'middle' }, axes).textContent = v;
+  el('text', { x: (M.l + W) / 2, y: H - 6, 'text-anchor': 'middle' }, axes).textContent = 'PM2.5 (µg/m³). Up is more ER visits per 100,000 children';
+  axes.append(line);
+  const f = trend(rated.filter(c => !c.out)); line.setAttribute('x1', sx(a + .2)); line.setAttribute('x2', sx(b - .1)); ends.go([sy(f.at(a + .2)), sy(f.at(b - .1))], jump);
+  $('more').style.visibility = both ? 'visible' : 'hidden';
+  $('views').querySelectorAll('button').forEach(e => e.setAttribute('aria-pressed', e.dataset.v == view));
+  $('more').querySelectorAll('[data-y]').forEach(e => e.setAttribute('aria-pressed', e.dataset.y == yr)); $('zero').setAttribute('aria-pressed', zero);
+  COUNTIES.forEach(c => { c.path.classList.toggle('on', c == pick); c.dot.classList.toggle('on', c == pick); });
+  if (pick) { shapes.append(pick.path); dots.append(pick.dot); }
+  $('read').textContent = pick ? `${pick.n} County: PM2.5 of ${pick.a[yr].toFixed(1)}, ${pick.r == null ? `rate hidden (${pick.v} visits)` : `${Math.round(pick.r).toLocaleString()} ER visits per 100,000 children`}`
+    : both ? `${f.n} counties, correlation ${f.r.toFixed(3)}. The line barely rises.` : view == 'er' ? 'Brighter means more asthma ER visits per child. Gray counties have hidden rates.' : 'Brighter means more fine-particle pollution. The dirtiest and cleanest air differ by only 3.6 µg/m³.';
+}
+const act = f => { touched = true; f(); render(); };
+$('views').onclick = e => e.target.dataset.v && act(() => view = e.target.dataset.v);
+$('more').onclick = e => { if (e.target.id == 'zero') act(() => zero = !zero); else if (e.target.dataset.y) act(() => yr = +e.target.dataset.y); };
+const near = e => { const b = fig.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; let best = null, d = 26;
+  for (const c of COUNTIES) if (!(view == 'both' && c.out)) { const q = Math.hypot(c.s.p[0].x - x, c.s.p[1].x - y); if (q < d) { d = q; best = c; } } return best; };
+fig.onpointermove = fig.onpointerdown = e => { const c = near(e); if (c != pick && !moving.size) { pick = c; render(); } };
+fig.onpointerleave = e => { if (e.pointerType == 'mouse' && !$('find').value) { pick = null; render(); } };
+$('names').innerHTML = COUNTIES.map(c => `<option value="${c.n}">`).join('');
+$('find').oninput = e => { const c = COUNTIES.find(c => c.n.toLowerCase() == e.target.value.trim().toLowerCase()); if (c || !e.target.value) act(() => pick = c || null); };
+
+const F = [['Main result, 2019', -.02, .137, .29], ['5-year average pollution', -.04, .119, .27], ['10-year average pollution', -.01, .147, .30], ['Without the 2 zero-visit counties', -.04, .124, .28], ['Rates on a log scale', -.04, .118, .27], ['4 hidden counties added, high guess*', -.02, .133, .28], ['4 hidden counties added, low guess*', -.01, .148, .30]];
+const at = v => (v + .25) * 100;
+$('forest').innerHTML = `` + F.map(([n, a, r, b]) => `<li><span>${n}</span><div class="track"><i style="left:${at(a)}%;width:${(b - a) * 100}%"></i><s style="left:${at(r)}%"></s></div><span>${r.toFixed(3)}</span></li>`).join('') + `<li class="scale"><span></span><div class="track"><span style="left:25%">0, no link</span><span style="left:75%">0.5</span></div><span></span></li>`;
+$('forest').insertAdjacentHTML('afterend', '<p class="ui" style="color:var(--soft)">*Those four counties have 2 to 4 visits each and no published rate, so I tried a wide range of child populations: 250 children each (high rates) and 2,000 (low rates).</p>');
+
+render(true);
+new ResizeObserver(() => fig.clientWidth != W && render(true)).observe(fig);
+if (still) { view = 'both'; render(true); } else setTimeout(() => { if (!touched) { view = 'both'; render(); } }, 1800);
+}
+</script>
 </body>
 </html>

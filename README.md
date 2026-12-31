@@ -14,7 +14,7 @@ Work from the ARCeH children's environmental health data analytics externship (r
 | R² | 0.019, so PM2.5 accounts for about 2% of the difference between counties |
 | Counties | 155 of 159 |
 
-A strong link is ruled out. A small one is not. The written brief for a public health program lead is in `index.html` and is published at https://sahasreddye-sys.github.io/ARCeH-Externship/.
+A strong link is ruled out. A small one is not. The project page, with an interactive map and chart, is at https://sahasreddye-sys.github.io/ARCeH-Externship/. The written brief for a public health program lead is in `brief.html`.
 
 ![Scatter plot of PM2.5 against asthma ER visit rate by county](results/chart.png)
 
@@ -29,7 +29,7 @@ python src/check_asthma_data.py
 python src/analyze.py
 ```
 
-`build_dataset.py` reads the three files in `data/raw/` and writes `data/processed/analysis_ready_dataset.csv`. `check_asthma_data.py` tests the asthma data (see below). `analyze.py` prints the results, saves them to `results/results.txt` and draws `results/chart.png`. The numbers in `results/results.txt` match the ones submitted to Extern.
+`build_dataset.py` reads the three files in `data/raw/` and writes `data/processed/analysis_ready_dataset.csv`. `check_asthma_data.py` tests the asthma data (see below). `analyze.py` prints the results, saves them to `results/results.txt` and draws `results/chart.png`. The numbers in `results/results.txt` match the ones submitted to Extern. `export_page_data.py` is only needed if the data changes; it rewrites `assets/page_data.js` for the project page.
 
 ## Data
 
@@ -85,8 +85,10 @@ Same file, same script (`results/results.txt`):
 ## Files
 
 ```
-index.html, my_chart.png     published brief and its chart
-src/                         build_dataset.py, check_asthma_data.py, analyze.py
+index.html                   project page (published with GitHub Pages)
+assets/                      county data and outlines the project page draws
+brief.html, my_chart.png     written brief and its chart
+src/                         build_dataset.py, check_asthma_data.py, analyze.py, export_page_data.py
 data/raw/                    the three source files
 data/processed/              files built by the scripts, plus the copy used for the Extern submission
 results/                     results.txt and chart.png from analyze.py
